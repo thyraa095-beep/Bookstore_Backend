@@ -45,8 +45,9 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         # Deployed frontends
-        "https://bookstore-admin-zfwi.onrender.com",   # Admin dashboard
-        "https://zippy-concha-47a6fd.netlify.app",     # Customer website
+        "https://bookstore-admin-zfwi.onrender.com",     # Admin dashboard
+        "https://zippy-concha-47a6fd.netlify.app",       # Customer website (older Netlify deploy)
+        "https://thyraa095-beep.github.io",              # Customer website (GitHub Pages)
         # Local development
         "http://localhost:3000",
         "http://localhost:3001",
