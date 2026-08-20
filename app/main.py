@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.db.base import Base, engine
+from app.db.init_db import init_db  # seeds default admin (idempotent)
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -21,13 +22,21 @@ async def lifespan(app: FastAPI):
     try:
         Base.metadata.create_all(bind=engine)
         logger.info("Database connection OK - tables ready.")
+        # Seed the default admin account if the database is new/empty.
+        try:
+            init_db()
+            logger.info("Admin account check done (admin@bookstore.com).")
+        except Exception as exc:  # noqa: BLE001 - non-fatal
+            logger.warning("Admin seed skipped: %s", exc)
     except Exception as exc:  # noqa: BLE001 - keep the server alive and warn clearly
         logger.error("Database connection FAILED: %s", exc)
         logger.error(
-            "Fix it by editing Backend/file.env:\n"
-            "  1. Use the EXTERNAL Database URL from Render "
+            "Fix it by editing the DATABASE_URL on Render / Backend/file.env:\n"
+            "  1. Create a PostgreSQL database on Render if yours was deleted "
+            "(free databases expire after 30 days).\n"
+            "  2. Use the EXTERNAL Database URL from Render "
             "(Connections -> External Database URL), not the internal hostname.\n"
-            "  2. Replace YOUR_DATABASE_PASSWORD with the real password.\n"
+            "  3. Replace YOUR_DATABASE_PASSWORD with the real password.\n"
             "  OR for local testing only: set DATABASE_URL=sqlite:///./local.db"
         )
     yield
